@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
-import { WS_URL } from './api';
+import { getWsUrl } from './api';
 
 const MAX_LOGS = 100;
 
@@ -15,7 +15,7 @@ export function useLiveUpdates(initialLogs = []) {
 
   useEffect(() => {
     const client = new Client({
-      brokerURL: WS_URL,
+      brokerURL: getWsUrl(),
       reconnectDelay: 3000,
       onConnect: () => {
         setConnected(true);

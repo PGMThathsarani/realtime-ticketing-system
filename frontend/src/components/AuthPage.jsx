@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { api, getApiUrl, setApiUrl } from '../api';
 
 const ROLES = [
   { value: 'CUSTOMER', label: 'Customer', hint: 'Buy tickets' },
@@ -127,7 +127,45 @@ export default function AuthPage({ onLoggedIn, notice }) {
             Admin? Use the admin account created when the backend first started.
           </p>
         )}
+
+        <ServerSettings />
       </div>
     </div>
+  );
+}
+
+/** Lets you point the website at a different backend, e.g. a new Cloudflare Tunnel link. */
+function ServerSettings() {
+  const [url, setUrl] = useState(getApiUrl());
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+
+  const save = (e) => {
+    e.preventDefault();
+    const value = url.trim();
+    if (value && !/^https?:\/\/.+/.test(value)) {
+      setError('The address must start with http:// or https://');
+      return;
+    }
+    setError('');
+    setApiUrl(value);
+    setUrl(getApiUrl());
+    setSaved(true);
+  };
+
+  return (
+    <details className="server-settings">
+      <summary className="muted small">Server settings</summary>
+      <form onSubmit={save}>
+        <label className="field">
+          <span>Backend address</span>
+          <input value={url} onChange={(e) => { setUrl(e.target.value); setSaved(false); setError(''); }}
+            placeholder="https://xxxx.trycloudflare.com" />
+        </label>
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn full">{saved ? '✓ Saved' : 'Save address'}</button>
+        <p className="muted small">Leave empty and save to use the default address.</p>
+      </form>
+    </details>
   );
 }
