@@ -19,7 +19,7 @@ public record StatusResponse(
         int vendorCount,
         int customerCount,
         long elapsedMs,
-        Map<Integer, Integer> purchasesByCustomer,
-        Map<Integer, Integer> releasesByVendor
+        Map<String, Integer> purchasesByCustomer,
+        Map<String, Integer> releasesByVendor
 ) {
 }

@@ -19,8 +19,8 @@ import java.math.BigDecimal;
  * @param maxTicketCapacity  how many tickets the pool can hold at once
  * @param releaseIntervalMs  how long each vendor waits between releasing tickets
  * @param purchaseIntervalMs how long each customer waits between purchases
- * @param vendorCount        number of vendor (producer) threads
- * @param customerCount      number of customer (consumer) threads
+ * @param vendorCount        number of simulated vendor (producer) threads, 0 = only real vendors
+ * @param customerCount      number of simulated customer (consumer) threads, 0 = only real customers
  */
 public record SystemConfig(
         @NotBlank String eventName,
@@ -29,8 +29,8 @@ public record SystemConfig(
         @Min(1) @Max(10_000) int maxTicketCapacity,
         @Min(0) @Max(60_000) long releaseIntervalMs,
         @Min(0) @Max(60_000) long purchaseIntervalMs,
-        @Min(1) @Max(50) int vendorCount,
-        @Min(1) @Max(100) int customerCount
+        @Min(0) @Max(50) int vendorCount,
+        @Min(0) @Max(100) int customerCount
 ) {
 
     public static SystemConfig defaults() {

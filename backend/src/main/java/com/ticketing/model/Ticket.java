@@ -9,7 +9,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * A single ticket. Created by a Vendor (producer), bought by a Customer (consumer).
+ * A single ticket. Released by a vendor (producer), bought by a customer (consumer).
+ * Vendors and customers can be simulated threads ("Vendor 1") or real logged-in users ("alice").
  * Sold tickets are saved to the database.
  */
 @Entity
@@ -26,9 +27,9 @@ public class Ticket {
     private BigDecimal price;
 
     @Column(nullable = false)
-    private int vendorId;
+    private String vendorName;
 
-    private Integer customerId;
+    private String customerName;
 
     @Column(nullable = false)
     private Instant releasedAt;
@@ -39,24 +40,24 @@ public class Ticket {
         // required by JPA
     }
 
-    public Ticket(Long id, String eventName, BigDecimal price, int vendorId) {
+    public Ticket(Long id, String eventName, BigDecimal price, String vendorName) {
         this.id = id;
         this.eventName = eventName;
         this.price = price;
-        this.vendorId = vendorId;
+        this.vendorName = vendorName;
         this.releasedAt = Instant.now();
     }
 
-    public void markSold(int customerId) {
-        this.customerId = customerId;
+    public void markSold(String customerName) {
+        this.customerName = customerName;
         this.soldAt = Instant.now();
     }
 
     public Long getId() { return id; }
     public String getEventName() { return eventName; }
     public BigDecimal getPrice() { return price; }
-    public int getVendorId() { return vendorId; }
-    public Integer getCustomerId() { return customerId; }
+    public String getVendorName() { return vendorName; }
+    public String getCustomerName() { return customerName; }
     public Instant getReleasedAt() { return releasedAt; }
     public Instant getSoldAt() { return soldAt; }
 }

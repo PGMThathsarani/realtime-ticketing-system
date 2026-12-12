@@ -3,18 +3,18 @@ package com.ticketing.core;
 import com.ticketing.model.Ticket;
 
 /**
- * Consumer thread: keeps buying tickets from the pool until the event
+ * Simulated consumer thread: keeps buying tickets from the pool until the event
  * is sold out or the session is stopped.
  */
 public class Customer implements Runnable {
 
-    private final int customerId;
+    private final String name;
     private final TicketPool pool;
     private final long purchaseIntervalMs;
     private final TicketEventListener listener;
 
     public Customer(int customerId, TicketPool pool, long purchaseIntervalMs, TicketEventListener listener) {
-        this.customerId = customerId;
+        this.name = "Customer " + customerId;
         this.pool = pool;
         this.purchaseIntervalMs = purchaseIntervalMs;
         this.listener = listener;
@@ -24,11 +24,11 @@ public class Customer implements Runnable {
     public void run() {
         try {
             while (!Thread.currentThread().isInterrupted()) {
-                Ticket ticket = pool.purchaseTicket(customerId);
+                Ticket ticket = pool.purchaseTicket(name);
                 if (ticket == null) {
                     break; // sold out, or session stopped
                 }
-                listener.onTicketPurchased(customerId, ticket);
+                listener.onTicketPurchased(name, ticket);
                 if (purchaseIntervalMs > 0) {
                     Thread.sleep(purchaseIntervalMs);
                 }
@@ -38,7 +38,7 @@ public class Customer implements Runnable {
         }
     }
 
-    public int getCustomerId() {
-        return customerId;
+    public String getName() {
+        return name;
     }
 }

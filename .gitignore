@@ -13,3 +13,6 @@ frontend/.env
 *.iml
 .vscode/
 .DS_Store
+
+# Local database file (users, sold tickets)
+data/

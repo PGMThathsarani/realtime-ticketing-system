@@ -40,8 +40,8 @@ export default function RecentSales({ trigger }) {
                 <td>#{t.id}</td>
                 <td>{t.eventName}</td>
                 <td>{Number(t.price).toLocaleString()}</td>
-                <td>{t.vendorId}</td>
-                <td>{t.customerId}</td>
+                <td>{t.vendorName}</td>
+                <td>{t.customerName}</td>
                 <td>{new Date(t.soldAt).toLocaleTimeString()}</td>
               </tr>
             ))}

@@ -33,8 +33,8 @@ class TicketPoolTest {
         Set<Long> soldIds = ConcurrentHashMap.newKeySet();
         AtomicInteger duplicates = new AtomicInteger();
         TicketEventListener listener = new TicketEventListener() {
-            @Override public void onTicketReleased(int vendorId, Ticket ticket) { }
-            @Override public void onTicketPurchased(int customerId, Ticket ticket) {
+            @Override public void onTicketReleased(String vendorName, Ticket ticket) { }
+            @Override public void onTicketPurchased(String customerName, Ticket ticket) {
                 if (!soldIds.add(ticket.getId())) duplicates.incrementAndGet();
             }
         };
@@ -63,8 +63,8 @@ class TicketPoolTest {
     @Timeout(5)
     void vendorWaitsWhenPoolIsFull() throws Exception {
         TicketPool pool = newPool(10, 2);
-        pool.releaseTicket(1);
-        pool.releaseTicket(1);
+        pool.releaseTicket("V1");
+        pool.releaseTicket("V1");
 
         Thread vendor = new Thread(new Vendor(1, pool, 0, TicketEventListener.NO_OP));
         vendor.start();
@@ -84,7 +84,7 @@ class TicketPoolTest {
 
         Thread customer = new Thread(() -> {
             try {
-                bought.add(pool.purchaseTicket(7));
+                bought.add(pool.purchaseTicket("C7"));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -93,35 +93,52 @@ class TicketPoolTest {
         Thread.sleep(200);
         assertEquals(Thread.State.WAITING, customer.getState(), "customer should block on an empty pool");
 
-        pool.releaseTicket(3);
+        pool.releaseTicket("V3");
         customer.join();
         assertEquals(1, bought.size());
-        assertEquals(7, bought.get(0).getCustomerId());
+        assertEquals("C7", bought.get(0).getCustomerName());
     }
 
     @Test
     void releaseReturnsNullAfterAllTicketsReleased() throws Exception {
         TicketPool pool = newPool(2, 5);
-        pool.releaseTicket(1);
-        pool.releaseTicket(1);
-        assertNull(pool.releaseTicket(1));
+        pool.releaseTicket("V1");
+        pool.releaseTicket("V1");
+        assertNull(pool.releaseTicket("V1"));
         assertEquals(2, pool.snapshot().released());
     }
 
     @Test
     void purchaseReturnsNullWhenSoldOut() throws Exception {
         TicketPool pool = newPool(1, 1);
-        pool.releaseTicket(1);
-        pool.purchaseTicket(1);
-        assertNull(pool.purchaseTicket(2));
+        pool.releaseTicket("V1");
+        pool.purchaseTicket("C1");
+        assertNull(pool.purchaseTicket("C2"));
+    }
+
+    @Test
+    void tryMethodsNeverBlock() {
+        TicketPool pool = newPool(3, 2);
+        assertNull(pool.tryPurchaseTicket("alice"), "empty pool -> no ticket, no waiting");
+        assertEquals(1L, pool.tryReleaseTicket("bob").getId());
+        assertEquals(2L, pool.tryReleaseTicket("bob").getId());
+        assertNull(pool.tryReleaseTicket("bob"), "full pool -> no ticket, no waiting");
+        Ticket t = pool.tryPurchaseTicket("alice");
+        assertEquals("alice", t.getCustomerName());
+        assertEquals("bob", t.getVendorName());
+        assertEquals(3L, pool.tryReleaseTicket("bob").getId());
+        assertNull(pool.tryReleaseTicket("bob"), "all 3 tickets released");
+        pool.tryPurchaseTicket("alice");
+        pool.tryPurchaseTicket("alice");
+        assertTrue(pool.isSoldOut());
     }
 
     @Test
     void closeStopsEverything() throws Exception {
         TicketPool pool = newPool(10, 5);
         pool.close();
-        assertNull(pool.releaseTicket(1));
-        assertNull(pool.purchaseTicket(1));
+        assertNull(pool.releaseTicket("V1"));
+        assertNull(pool.purchaseTicket("C1"));
         assertFalse(pool.isSoldOut());
     }
 }

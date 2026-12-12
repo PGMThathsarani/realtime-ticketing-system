@@ -5,8 +5,8 @@ const FIELDS = [
   { name: 'ticketPrice', label: 'Ticket price (LKR)', type: 'number', min: 0, step: '0.01' },
   { name: 'totalTickets', label: 'Total tickets', type: 'number', min: 1 },
   { name: 'maxTicketCapacity', label: 'Max pool capacity', type: 'number', min: 1 },
-  { name: 'vendorCount', label: 'Vendors (producers)', type: 'number', min: 1, max: 50 },
-  { name: 'customerCount', label: 'Customers (consumers)', type: 'number', min: 1, max: 100 },
+  { name: 'vendorCount', label: 'Simulated vendors (0 = only real)', type: 'number', min: 0, max: 50 },
+  { name: 'customerCount', label: 'Simulated customers (0 = only real)', type: 'number', min: 0, max: 100 },
   { name: 'releaseIntervalMs', label: 'Release interval (ms)', type: 'number', min: 0 },
   { name: 'purchaseIntervalMs', label: 'Purchase interval (ms)', type: 'number', min: 0 },
 ];
